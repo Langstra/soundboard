@@ -6,6 +6,7 @@ const ERROR_MESSAGES: Record<AccountError['code'], string> = {
   email_taken: 'Dit e-mailadres is al in gebruik. Neem contact op met de organisator.',
   rate_limited: 'Je hebt te vaak een code gevraagd. Wacht even en probeer het opnieuw.',
   invalid_code: 'Deze code klopt niet of is verlopen.',
+  not_confirmed: 'Je e-mailadres is nog niet gekoppeld. Probeer het opnieuw of neem contact op met de organisator.',
   unknown: 'Dat is niet gelukt. Controleer je verbinding en probeer het opnieuw.',
 };
 

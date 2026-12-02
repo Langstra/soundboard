@@ -3,7 +3,7 @@ import { AuthError } from '@supabase/supabase-js';
 import { injectSupabase } from '@soundboard/supabase/data-access';
 
 export class AccountError extends Error {
-  constructor(readonly code: 'email_taken' | 'rate_limited' | 'invalid_code' | 'unknown') {
+  constructor(readonly code: 'email_taken' | 'rate_limited' | 'invalid_code' | 'not_confirmed' | 'unknown') {
     super(code);
   }
 }
@@ -55,10 +55,16 @@ export class PlayerAccountService {
   }
 
   async confirmEmailClaim(email: string, code: string): Promise<void> {
-    const { error } = await this.supabase.auth.verifyOtp({ email, token: code, type: 'email_change' });
+    const { data, error } = await this.supabase.auth.verifyOtp({ email, token: code, type: 'email_change' });
 
     if (error) {
       throw new AccountError('invalid_code');
+    }
+
+    // A valid code that leaves the old address in place means a second confirmation is still pending
+    // (Supabase "Secure email change" is on): the claim is not done.
+    if (data.user?.email?.toLowerCase() !== email.toLowerCase()) {
+      throw new AccountError('not_confirmed');
     }
   }
 }

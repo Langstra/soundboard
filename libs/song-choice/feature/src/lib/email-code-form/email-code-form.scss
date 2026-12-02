@@ -55,3 +55,8 @@
   background: var(--color-ink);
   color: var(--color-paper);
 }
+
+.app-email-code__button:disabled {
+  cursor: progress;
+  opacity: 0.6;
+}
