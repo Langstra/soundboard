@@ -23,11 +23,22 @@
       <p class="app-email-code__error" role="alert">{{ message }}</p>
     }
 
-    <button class="app-email-code__button app-email-code__button--primary" type="submit" [disabled]="codeForm().submitting()">
+    <button
+      class="app-email-code__button app-email-code__button--primary"
+      type="submit"
+      [disabled]="codeForm().submitting()"
+    >
       {{ codeForm().submitting() ? 'Bezig met controleren…' : 'Bevestig code' }}
     </button>
 
-    <button class="app-email-code__button" type="button" [disabled]="codeForm().submitting()" (click)="onChangeAddress()">Ander e-mailadres</button>
+    <button
+      class="app-email-code__button"
+      type="button"
+      [disabled]="codeForm().submitting()"
+      (click)="onChangeAddress()"
+    >
+      Ander e-mailadres
+    </button>
   </form>
 } @else {
   <form class="app-email-code" [formRoot]="addressForm">
@@ -46,7 +57,11 @@
       <p class="app-email-code__error" role="alert">{{ message }}</p>
     }
 
-    <button class="app-email-code__button app-email-code__button--primary" type="submit" [disabled]="addressForm().submitting()">
+    <button
+      class="app-email-code__button app-email-code__button--primary"
+      type="submit"
+      [disabled]="addressForm().submitting()"
+    >
       {{ addressForm().submitting() ? 'Code wordt verstuurd…' : 'Stuur code' }}
     </button>
   </form>
