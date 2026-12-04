@@ -30,7 +30,7 @@ The migrations create the tables; the seed file is for local development only an
 
 4. Under Authentication, Emails, SMTP Settings, enable custom SMTP. Supabase's built-in mail only reaches members of your own organisation, so players would never get a code. With AhaSend:
    - Host `send.ahasend.com`, port `587` (or `465`), and an SMTP credential created in AhaSend (not an API key).
-   - Verify a sending domain in AhaSend and add the SPF, DKIM and DMARC records it shows. Use a subdomain such as `mail.langstra.nl` and send from `soundboard@mail.langstra.nl`.
+   - Verify a sending domain in AhaSend and add the SPF, DKIM and DMARC records it shows. This project sends from `soundboard@nrc22.langstra.nl` with sender name `Soundboard`; the subdomain `nrc22.langstra.nl` carries the records.
    - New AhaSend accounts have low hourly limits that grow over time, so check them before an event.
 5. Under Authentication, Emails, Templates, paste `supabase/templates/login-code.html` into the "Magic link" template and `supabase/templates/claim-code.html` into the "Change email address" template, with the subjects from `supabase/config.toml`. The templates show the 6-digit code instead of a link.
 6. Under Authentication, Sign In / Providers, Email, turn off "Secure email change". A player's first email replaces a placeholder address nobody can read, so a code to the old address can never be entered. See ADR 0002.
