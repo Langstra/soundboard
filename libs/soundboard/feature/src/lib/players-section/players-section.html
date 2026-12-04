@@ -79,7 +79,9 @@
           <div class="app-players__summary">
             <p class="app-players__identity">
               <span class="app-players__name">{{ player.displayName }}</span>
-              <span class="app-players__email">{{ player.email ?? 'Nog geen e-mailadres gekoppeld' }}</span>
+              @if (isEmailRegistrationEnabled) {
+                <span class="app-players__email">{{ player.email ?? 'Nog geen e-mailadres gekoppeld' }}</span>
+              }
             </p>
 
             <button
@@ -109,16 +111,18 @@
                   Naam
                 </button>
 
-                <button
-                  class="app-settings__button app-settings__button--secondary"
-                  type="button"
-                  [attr.data-focus]="'email-' + player.id"
-                  [attr.aria-label]="'E-mailadres van ' + player.displayName + ' wijzigen'"
-                  [attr.aria-disabled]="busy() ? 'true' : null"
-                  (click)="onEdit(player, 'email')"
-                >
-                  E-mail
-                </button>
+                @if (isEmailRegistrationEnabled) {
+                  <button
+                    class="app-settings__button app-settings__button--secondary"
+                    type="button"
+                    [attr.data-focus]="'email-' + player.id"
+                    [attr.aria-label]="'E-mailadres van ' + player.displayName + ' wijzigen'"
+                    [attr.aria-disabled]="busy() ? 'true' : null"
+                    (click)="onEdit(player, 'email')"
+                  >
+                    E-mail
+                  </button>
+                }
 
                 <button
                   class="app-settings__button app-settings__button--secondary"

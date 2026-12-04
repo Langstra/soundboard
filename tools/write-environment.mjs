@@ -59,6 +59,7 @@ const environment = {
   spotifyRedirectUri: values.SPOTIFY_REDIRECT_URI,
   features: {
     nameSpeech: readFlag('FEATURE_NAME_SPEECH'),
+    emailRegistration: readFlag('FEATURE_EMAIL_REGISTRATION'),
   },
 };
 

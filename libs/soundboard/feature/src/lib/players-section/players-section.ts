@@ -11,7 +11,13 @@ import {
   WritableSignal,
 } from '@angular/core';
 import { email, form, FormField, FormRoot, maxLength, required } from '@angular/forms/signals';
-import { Player, PlayerAdminService, PlayerLinksService, PlayersService } from '@soundboard/players/data-access';
+import {
+  injectIsEmailRegistrationEnabled,
+  Player,
+  PlayerAdminService,
+  PlayerLinksService,
+  PlayersService,
+} from '@soundboard/players/data-access';
 import { FunctionCallError } from '@soundboard/supabase/data-access';
 
 const MANAGE_MESSAGES: Record<string, string> = {
@@ -43,6 +49,7 @@ export class PlayersSection {
   private readonly injector = inject(Injector);
 
   protected readonly players = inject(PlayersService).players;
+  protected readonly isEmailRegistrationEnabled = injectIsEmailRegistrationEnabled();
 
   protected readonly openRow = signal<OpenRow | undefined>(undefined);
   protected readonly busy = signal<Busy | undefined>(undefined);

@@ -1,6 +1,6 @@
 import { Component, inject } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
-import { PlayerAccountService } from '@soundboard/players/data-access';
+import { injectIsEmailRegistrationEnabled, PlayerAccountService } from '@soundboard/players/data-access';
 import { EmailCodeForm } from '../email-code-form/email-code-form';
 
 @Component({
@@ -12,6 +12,8 @@ import { EmailCodeForm } from '../email-code-form/email-code-form';
 export class PlayerSignIn {
   private readonly account = inject(PlayerAccountService);
   private readonly router = inject(Router);
+
+  protected readonly isEmailRegistrationEnabled = injectIsEmailRegistrationEnabled();
 
   protected readonly requestCode = (address: string) => this.account.requestLoginCode(address);
   protected readonly confirmCode = (address: string, code: string) => this.account.confirmLoginCode(address, code);

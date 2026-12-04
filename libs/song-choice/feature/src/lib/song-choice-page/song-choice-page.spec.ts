@@ -1,5 +1,11 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { Player, PlayerAccountService, PlayerSongService, TrackSummary } from '@soundboard/players/data-access';
+import {
+  Player,
+  PlayerAccountService,
+  PlayerSongService,
+  provideEmailRegistration,
+  TrackSummary,
+} from '@soundboard/players/data-access';
 import { NameSpeechService } from '@soundboard/speech/data-access';
 import { SongChoicePage } from './song-choice-page';
 
@@ -69,6 +75,7 @@ describe('SongChoicePage', () => {
     songs.save.mockResolvedValue(undefined);
     TestBed.configureTestingModule({
       providers: [
+        provideEmailRegistration(true),
         { provide: PlayerSongService, useValue: songs },
         { provide: PlayerAccountService, useValue: {} },
         { provide: NameSpeechService, useValue: nameSpeech },
@@ -82,6 +89,15 @@ describe('SongChoicePage', () => {
 
     expect(page().querySelector('h1')?.textContent).toContain('koppel je e-mailadres');
     expect(page().textContent).not.toContain('Spotify-link');
+  });
+
+  it('goes straight to the song choice without an email when email registration is off', async () => {
+    TestBed.overrideProvider(PlayerSongService, { useValue: songs });
+    TestBed.configureTestingModule({ providers: [provideEmailRegistration(false)] });
+    songs.loadOwnPlayer.mockResolvedValue({ ...player, email: undefined });
+    await open();
+
+    expect(page().querySelector('h1')?.textContent).toContain('kies je nummer');
   });
 
   it('greets a player who has claimed an email', async () => {

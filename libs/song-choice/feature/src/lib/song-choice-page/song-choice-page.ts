@@ -2,6 +2,7 @@ import { Component, computed, DestroyRef, inject, signal } from '@angular/core';
 import { form, FormField, FormRoot, required } from '@angular/forms/signals';
 import {
   formatTime,
+  injectIsEmailRegistrationEnabled,
   parseStartTime,
   parseTrackUrl,
   Player,
@@ -34,6 +35,7 @@ const SHORT_REMAINDER_SECONDS = 30;
 export class SongChoicePage {
   private readonly songs = inject(PlayerSongService);
   private readonly nameSpeech = inject(NameSpeechService);
+  private readonly isEmailRegistrationEnabled = injectIsEmailRegistrationEnabled();
 
   protected readonly isNameSpeechEnabled = this.nameSpeech.isEnabled;
   protected readonly canPreviewName = this.nameSpeech.isAvailable;
@@ -208,7 +210,7 @@ export class SongChoicePage {
       const player = await this.songs.loadOwnPlayer();
       this.player.set(player);
 
-      if (!player.email) {
+      if (this.isEmailRegistrationEnabled && !player.email) {
         this.pageState.set('claim');
         return;
       }

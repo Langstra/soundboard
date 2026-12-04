@@ -1,3 +1,4 @@
+export * from './lib/email-registration';
 export * from './lib/player';
 export * from './lib/player-account.service';
 export * from './lib/player-admin.service';
