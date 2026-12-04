@@ -1,5 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Player, PlayerAccountService, PlayerSongService, TrackSummary } from '@soundboard/players/data-access';
+import { NameSpeechService } from '@soundboard/speech/data-access';
 import { SongChoicePage } from './song-choice-page';
 
 const player: Player = { id: 'p1', displayName: 'Daan', email: 'daan@example.com' };
@@ -11,6 +12,12 @@ describe('SongChoicePage', () => {
     loadOwnPlayer: vi.fn(),
     lookupTrack: vi.fn(),
     save: vi.fn(),
+  };
+  const nameSpeech = {
+    isEnabled: true,
+    isAvailable: true,
+    speak: vi.fn().mockResolvedValue(undefined),
+    cancel: vi.fn(),
   };
   let fixture: ComponentFixture<SongChoicePage>;
 
@@ -55,6 +62,8 @@ describe('SongChoicePage', () => {
 
   beforeEach(() => {
     vi.clearAllMocks();
+    nameSpeech.isEnabled = true;
+    nameSpeech.isAvailable = true;
     songs.loadOwnPlayer.mockResolvedValue(player);
     songs.lookupTrack.mockResolvedValue(track);
     songs.save.mockResolvedValue(undefined);
@@ -62,6 +71,7 @@ describe('SongChoicePage', () => {
       providers: [
         { provide: PlayerSongService, useValue: songs },
         { provide: PlayerAccountService, useValue: {} },
+        { provide: NameSpeechService, useValue: nameSpeech },
       ],
     });
   });
@@ -121,5 +131,39 @@ describe('SongChoicePage', () => {
     expect(songs.lookupTrack).toHaveBeenCalledWith(trackUrl);
     expect(songs.save).toHaveBeenCalledWith('p1', { trackId: track.trackId, startSeconds: 73, spokenName: 'Dahn' });
     expect(page().textContent).toContain('Opgeslagen');
+  });
+
+  it('previews the written name when no spoken name is entered', async () => {
+    await open();
+    button('Beluister').click();
+    await settle();
+
+    expect(nameSpeech.speak).toHaveBeenCalledWith('Daan');
+  });
+
+  it('previews the spoken name currently typed, saved or not', async () => {
+    await open();
+    await type(field('Hoe spreek je'), 'Dahn');
+    button('Beluister').click();
+    await settle();
+
+    expect(nameSpeech.speak).toHaveBeenCalledWith('Dahn');
+  });
+
+  it('hides the preview button but keeps the field when the browser cannot speak', async () => {
+    nameSpeech.isAvailable = false;
+    await open();
+
+    expect(page().textContent).not.toContain('Beluister');
+    expect(field('Hoe spreek je')).toBeTruthy();
+  });
+
+  it('hides the spoken name field and preview when the feature flag is off', async () => {
+    nameSpeech.isEnabled = false;
+    nameSpeech.isAvailable = false;
+    await open();
+
+    expect(page().textContent).not.toContain('Beluister');
+    expect(page().textContent).not.toContain('Hoe spreek je');
   });
 });

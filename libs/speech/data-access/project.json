@@ -1,0 +1,10 @@
+{
+  "name": "speech-data-access",
+  "$schema": "../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/speech/data-access/src",
+  "prefix": "app",
+  "projectType": "library",
+  "tags": ["scope:speech", "type:data-access"],
+  "// targets": "to see all targets run: nx show project speech-data-access --web",
+  "targets": {}
+}

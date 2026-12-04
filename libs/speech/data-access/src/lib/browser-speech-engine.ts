@@ -1,7 +1,10 @@
-import { Service } from '@angular/core';
+import { SpeechEngine } from './speech-engine';
 
-@Service()
-export class AnnouncerService {
+export class BrowserSpeechEngine extends SpeechEngine {
+  isSupported(): boolean {
+    return 'speechSynthesis' in globalThis;
+  }
+
   speak(text: string): Promise<void> {
     return new Promise((resolve) => {
       const utterance = new SpeechSynthesisUtterance(text);

@@ -41,11 +41,25 @@ if (isServiceRoleKey(values.SUPABASE_ANON_KEY)) {
   fail('SUPABASE_ANON_KEY looks like a service_role key; use the anon/publishable key');
 }
 
+// Feature flags are optional and on by default; set the variable to "false" to turn one off.
+function readFlag(name) {
+  const value = process.env[name]?.trim().toLowerCase() || 'true';
+
+  if (value !== 'true' && value !== 'false') {
+    fail(`${name} must be "true" or "false"`);
+  }
+
+  return value === 'true';
+}
+
 const environment = {
   supabaseUrl: values.SUPABASE_URL,
   supabaseAnonKey: values.SUPABASE_ANON_KEY,
   spotifyClientId: values.SPOTIFY_CLIENT_ID,
   spotifyRedirectUri: values.SPOTIFY_REDIRECT_URI,
+  features: {
+    nameSpeech: readFlag('FEATURE_NAME_SPEECH'),
+  },
 };
 
 writeFileSync(

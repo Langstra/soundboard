@@ -5,4 +5,7 @@ export const environment = {
   // Spotify requires a loopback IP (not "localhost") as redirect URI; register this exact value in the Spotify dashboard.
   spotifyClientId: '05f05689684841f8aa7010fec4892a1c',
   spotifyRedirectUri: 'http://127.0.0.1:4200/',
+  features: {
+    nameSpeech: true,
+  },
 };

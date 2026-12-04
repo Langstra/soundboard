@@ -19,7 +19,8 @@
       "@soundboard/spotify/data-access": ["./libs/spotify/data-access/src/index.ts"],
       "@soundboard/players/data-access": ["./libs/players/data-access/src/index.ts"],
       "@soundboard/soundboard/feature": ["./libs/soundboard/feature/src/index.ts"],
-      "@soundboard/song-choice/feature": ["./libs/song-choice/feature/src/index.ts"]
+      "@soundboard/song-choice/feature": ["./libs/song-choice/feature/src/index.ts"],
+      "@soundboard/speech/data-access": ["./libs/speech/data-access/src/index.ts"]
     }
   },
   "exclude": ["node_modules", "tmp"]

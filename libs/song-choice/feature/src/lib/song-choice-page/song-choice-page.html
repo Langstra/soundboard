@@ -95,16 +95,28 @@
           <p class="app-song-choice__hint">{{ message }}</p>
         }
 
-        <label class="app-song-choice__label">
-          Hoe spreek je je naam uit? (niet verplicht)
-          <input
-            class="app-song-choice__input"
-            type="text"
-            autocomplete="off"
-            placeholder="Bijvoorbeeld Tijs voor Thijs"
-            [formField]="choiceForm.spokenName"
-          />
-        </label>
+        @if (isNameSpeechEnabled) {
+          <label class="app-song-choice__label">
+            Hoe spreek je je naam uit? (niet verplicht)
+            <input
+              class="app-song-choice__input"
+              type="text"
+              autocomplete="off"
+              placeholder="Bijvoorbeeld Tijs voor Thijs"
+              [formField]="choiceForm.spokenName"
+            />
+          </label>
+
+          @if (canPreviewName) {
+            <button
+              class="app-song-choice__button app-song-choice__button--check"
+              type="button"
+              (click)="onTogglePreview()"
+            >
+              {{ isPreviewing() ? 'Stop' : 'Beluister je naam' }}
+            </button>
+          }
+        }
 
         <button class="app-song-choice__button app-song-choice__button--primary" type="submit" [disabled]="!canSave()">
           {{ isSaving() ? 'Opslaan…' : 'Opslaan' }}

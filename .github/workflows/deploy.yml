@@ -41,6 +41,7 @@ jobs:
           SUPABASE_ANON_KEY: ${{ vars.SUPABASE_ANON_KEY }}
           SPOTIFY_CLIENT_ID: ${{ vars.SPOTIFY_CLIENT_ID }}
           SPOTIFY_REDIRECT_URI: ${{ vars.SPOTIFY_REDIRECT_URI }}
+          FEATURE_NAME_SPEECH: ${{ vars.FEATURE_NAME_SPEECH }}
 
       - name: Deploy to Cloudflare
         uses: cloudflare/wrangler-action@v3

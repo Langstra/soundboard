@@ -1,5 +1,6 @@
 import { ApplicationConfig, provideBrowserGlobalErrorListeners } from '@angular/core';
 import { provideRouter, withComponentInputBinding, withRouterConfig } from '@angular/router';
+import { BrowserSpeechEngine, provideSpeech } from '@soundboard/speech/data-access';
 import { provideSpotify } from '@soundboard/spotify/data-access';
 import { provideSupabase } from '@soundboard/supabase/data-access';
 import { environment } from '../environments/environment';
@@ -15,6 +16,7 @@ export const appConfig: ApplicationConfig = {
       withRouterConfig({ canceledNavigationResolution: 'computed' }),
     ),
     provideSupabase({ url: environment.supabaseUrl, anonKey: environment.supabaseAnonKey }),
+    provideSpeech({ enabled: environment.features.nameSpeech, engine: BrowserSpeechEngine }),
     provideSpotify({ clientId: environment.spotifyClientId, redirectUri: environment.spotifyRedirectUri }),
   ],
 };

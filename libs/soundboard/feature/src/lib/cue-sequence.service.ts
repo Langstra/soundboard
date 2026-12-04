@@ -1,7 +1,7 @@
 import { inject, Service, signal } from '@angular/core';
 import { Player } from '@soundboard/players/data-access';
+import { NameSpeechService } from '@soundboard/speech/data-access';
 import { SpotifyPlaybackService } from '@soundboard/spotify/data-access';
-import { AnnouncerService } from './announcer.service';
 import { PlayDurationService } from './play-duration.service';
 
 export type LiveCue = {
@@ -15,7 +15,7 @@ const COUNTDOWN_TICK_MILLISECONDS = 250;
 
 @Service()
 export class CueSequenceService {
-  private readonly announcer = inject(AnnouncerService);
+  private readonly nameSpeech = inject(NameSpeechService);
   private readonly playback = inject(SpotifyPlaybackService);
   private readonly playDuration = inject(PlayDurationService);
 
@@ -30,8 +30,11 @@ export class CueSequenceService {
 
   async cue(player: Player): Promise<void> {
     const run = this.interrupt();
-    this.liveSignal.set({ player, phase: 'announcing' });
-    await this.announcer.speak(player.spokenName ?? player.displayName);
+
+    if (this.nameSpeech.isAvailable) {
+      this.liveSignal.set({ player, phase: 'announcing' });
+      await this.nameSpeech.speak(player.spokenName ?? player.displayName);
+    }
 
     if (!this.isCurrent(run)) {
       return;
@@ -105,7 +108,7 @@ export class CueSequenceService {
 
   private interrupt(): number {
     clearInterval(this.countdownTimer);
-    this.announcer.cancel();
+    this.nameSpeech.cancel();
     void this.playback.stop();
     this.errorSignal.set(undefined);
 

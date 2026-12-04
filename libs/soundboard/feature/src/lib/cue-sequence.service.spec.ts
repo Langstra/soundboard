@@ -1,8 +1,8 @@
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { Player } from '@soundboard/players/data-access';
+import { NameSpeechService } from '@soundboard/speech/data-access';
 import { SpotifyPlaybackService } from '@soundboard/spotify/data-access';
-import { AnnouncerService } from './announcer.service';
 import { CueSequenceService } from './cue-sequence.service';
 import { PlayDurationService } from './play-duration.service';
 
@@ -12,6 +12,7 @@ const withoutSong: Player = { id: 'b', displayName: 'Bram' };
 describe('CueSequenceService', () => {
   let finishAnnouncement: () => void;
   const announcer = {
+    isAvailable: true,
     speak: vi.fn(() => new Promise<void>((resolve) => (finishAnnouncement = resolve))),
     cancel: vi.fn(),
   };
@@ -23,11 +24,12 @@ describe('CueSequenceService', () => {
   let service: CueSequenceService;
 
   beforeEach(() => {
+    announcer.isAvailable = true;
     vi.useFakeTimers();
     vi.clearAllMocks();
     TestBed.configureTestingModule({
       providers: [
-        { provide: AnnouncerService, useValue: announcer },
+        { provide: NameSpeechService, useValue: announcer },
         { provide: SpotifyPlaybackService, useValue: playback },
         { provide: PlayDurationService, useValue: { seconds: signal(5) } },
       ],
@@ -49,6 +51,26 @@ describe('CueSequenceService', () => {
 
     expect(playback.play).toHaveBeenCalledWith('track-a', 73);
     expect(service.live()).toMatchObject({ phase: 'playing', secondsLeft: 5 });
+  });
+
+  it('skips the announcement and plays the song when name speech is unavailable', async () => {
+    announcer.isAvailable = false;
+
+    void service.cue(withSong);
+    await vi.advanceTimersByTimeAsync(0);
+
+    expect(announcer.speak).not.toHaveBeenCalled();
+    expect(playback.play).toHaveBeenCalledWith('track-a', 73);
+    expect(service.live()).toMatchObject({ phase: 'playing' });
+  });
+
+  it('does nothing for a player without a song when name speech is unavailable', async () => {
+    announcer.isAvailable = false;
+
+    await service.cue(withoutSong);
+
+    expect(service.live()).toBeUndefined();
+    expect(playback.play).not.toHaveBeenCalled();
   });
 
   it('fades out near the end of the play duration and clears the live cue', async () => {

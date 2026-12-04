@@ -49,20 +49,23 @@ The migrations create the tables; the seed file is for local development only an
 
 Create an environment named `production` (Settings, Environments). Adding required reviewers there makes every deploy wait for approval.
 
-| Kind     | Name                    | Value                                                  |
-| -------- | ----------------------- | ------------------------------------------------------ |
-| Secret   | `CLOUDFLARE_API_TOKEN`  | The token from step 2                                  |
-| Secret   | `CLOUDFLARE_ACCOUNT_ID` | Your Cloudflare account ID                             |
-| Secret   | `SUPABASE_ACCESS_TOKEN` | A personal access token from the Supabase dashboard    |
-| Secret   | `SUPABASE_DB_PASSWORD`  | The project's database password                        |
-| Secret   | `SPOTIFY_CLIENT_SECRET` | The Spotify app's client secret                        |
-| Variable | `SUPABASE_PROJECT_REF`  | The project ref                                        |
-| Variable | `SUPABASE_URL`          | `https://<ref>.supabase.co`                            |
-| Variable | `SUPABASE_ANON_KEY`     | The anon or publishable key (public by design)         |
-| Variable | `SPOTIFY_CLIENT_ID`     | The Spotify client ID (public under PKCE)              |
-| Variable | `SPOTIFY_REDIRECT_URI`  | `https://<your-site>/`, identical to the Spotify entry |
+| Kind     | Name                    | Value                                                   |
+| -------- | ----------------------- | ------------------------------------------------------- |
+| Secret   | `CLOUDFLARE_API_TOKEN`  | The token from step 2                                   |
+| Secret   | `CLOUDFLARE_ACCOUNT_ID` | Your Cloudflare account ID                              |
+| Secret   | `SUPABASE_ACCESS_TOKEN` | A personal access token from the Supabase dashboard     |
+| Secret   | `SUPABASE_DB_PASSWORD`  | The project's database password                         |
+| Secret   | `SPOTIFY_CLIENT_SECRET` | The Spotify app's client secret                         |
+| Variable | `SUPABASE_PROJECT_REF`  | The project ref                                         |
+| Variable | `SUPABASE_URL`          | `https://<ref>.supabase.co`                             |
+| Variable | `SUPABASE_ANON_KEY`     | The anon or publishable key (public by design)          |
+| Variable | `SPOTIFY_CLIENT_ID`     | The Spotify client ID (public under PKCE)               |
+| Variable | `SPOTIFY_REDIRECT_URI`  | `https://<your-site>/`, identical to the Spotify entry  |
+| Variable | `FEATURE_NAME_SPEECH`   | Optional. `false` turns name speech off; default `true` |
 
 Never put the `service_role` key anywhere in GitHub variables. The build script refuses a key that looks like one.
+
+Feature flags are build-time: change the variable and redeploy. With `FEATURE_NAME_SPEECH=false` the soundboard skips the spoken announcement and plays the song directly, and the player page hides the Spoken Name field and its preview button.
 
 ### 5. First deploy
 

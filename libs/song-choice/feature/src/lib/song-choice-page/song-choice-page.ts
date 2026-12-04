@@ -1,4 +1,4 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, computed, DestroyRef, inject, signal } from '@angular/core';
 import { form, FormField, FormRoot, required } from '@angular/forms/signals';
 import {
   formatTime,
@@ -8,6 +8,7 @@ import {
   PlayerSongService,
   TrackSummary,
 } from '@soundboard/players/data-access';
+import { NameSpeechService } from '@soundboard/speech/data-access';
 import { FunctionCallError } from '@soundboard/supabase/data-access';
 import { EmailClaim } from '../email-claim/email-claim';
 
@@ -32,6 +33,12 @@ const SHORT_REMAINDER_SECONDS = 30;
 })
 export class SongChoicePage {
   private readonly songs = inject(PlayerSongService);
+  private readonly nameSpeech = inject(NameSpeechService);
+
+  protected readonly isNameSpeechEnabled = this.nameSpeech.isEnabled;
+  protected readonly canPreviewName = this.nameSpeech.isAvailable;
+  protected readonly isPreviewing = signal(false);
+  private previewRun = 0;
 
   protected readonly pageState = signal<PageState>('loading');
   protected readonly player = signal<Player | undefined>(undefined);
@@ -100,7 +107,25 @@ export class SongChoicePage {
   });
 
   constructor() {
+    inject(DestroyRef).onDestroy(() => this.nameSpeech.cancel());
     void this.loadPlayer();
+  }
+
+  protected async onTogglePreview(): Promise<void> {
+    this.nameSpeech.cancel();
+
+    if (this.isPreviewing()) {
+      this.isPreviewing.set(false);
+      return;
+    }
+
+    const run = ++this.previewRun;
+    this.isPreviewing.set(true);
+    await this.nameSpeech.speak(this.choice().spokenName.trim() || (this.player()?.displayName ?? ''));
+
+    if (run === this.previewRun) {
+      this.isPreviewing.set(false);
+    }
   }
 
   protected onRetry(): void {
