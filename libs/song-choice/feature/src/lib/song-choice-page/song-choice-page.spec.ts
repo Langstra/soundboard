@@ -149,6 +149,33 @@ describe('SongChoicePage', () => {
     expect(page().textContent).toContain('Opgeslagen');
   });
 
+  it('reads digits without a colon as minutes and seconds, and says so before saving', async () => {
+    await open();
+    await type(field('Spotify-link'), trackUrl);
+    button('Controleer').click();
+    await settle();
+    await type(field('Starttijd'), '110');
+
+    expect(page().textContent).toContain('Je nummer start op 1:10.');
+
+    button('Opslaan').click();
+    await settle();
+
+    expect(songs.save).toHaveBeenCalledWith('p1', expect.objectContaining({ startSeconds: 70 }));
+  });
+
+  it('adds the colon while digits are typed and completes a short time on leaving the field', async () => {
+    await open();
+
+    await type(field('Starttijd'), '110');
+    expect(field('Starttijd').value).toBe('1:10');
+
+    await type(field('Starttijd'), '45');
+    field('Starttijd').dispatchEvent(new Event('blur'));
+    await settle();
+    expect(field('Starttijd').value).toBe('0:45');
+  });
+
   it('previews the written name when no spoken name is entered', async () => {
     await open();
     button('Beluister').click();

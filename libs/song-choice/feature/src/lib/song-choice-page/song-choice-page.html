@@ -79,11 +79,18 @@
             inputmode="numeric"
             autocomplete="off"
             placeholder="1:13"
-            aria-describedby="start-error"
+            aria-describedby="start-hint start-error"
             [attr.aria-invalid]="startError() ? 'true' : null"
             [formField]="choiceForm.startTime"
+            #startInput
+            (input)="onStartTyped(startInput)"
+            (blur)="onStartBlurred(startInput)"
           />
         </label>
+
+        <p class="app-song-choice__hint" id="start-hint" aria-live="polite">
+          {{ startEcho() ?? 'Typ alleen cijfers, de dubbele punt komt vanzelf.' }}
+        </p>
 
         @if (startError(); as message) {
           <p class="app-song-choice__error" id="start-error" role="alert">{{ message }}</p>

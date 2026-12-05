@@ -1,6 +1,7 @@
 import { Component, computed, DestroyRef, inject, signal } from '@angular/core';
 import { form, FormField, FormRoot, required } from '@angular/forms/signals';
 import {
+  formatStartInput,
   formatTime,
   injectIsEmailRegistrationEnabled,
   parseStartTime,
@@ -77,12 +78,18 @@ export class SongChoicePage {
     }
 
     if (start === undefined) {
-      return 'Vul de starttijd in als minuten:seconden, bijvoorbeeld 1:13.';
+      return 'Vul de starttijd in als minuten en seconden, bijvoorbeeld 1:13. Seconden gaan tot 59.';
     }
 
     return track && this.isTrackVerified() && start >= track.durationSeconds
       ? `Het nummer is maar ${formatTime(track.durationSeconds)} lang.`
       : undefined;
+  });
+
+  protected readonly startEcho = computed(() => {
+    const start = this.startSeconds();
+
+    return start === undefined || this.startError() ? undefined : `Je nummer start op ${formatTime(start)}.`;
   });
 
   protected readonly startWarning = computed(() => {
@@ -136,6 +143,23 @@ export class SongChoicePage {
 
   protected onClaimed(): void {
     void this.loadPlayer();
+  }
+
+  protected onStartTyped(input: HTMLInputElement): void {
+    this.showStartTime(input, formatStartInput(input.value));
+  }
+
+  protected onStartBlurred(input: HTMLInputElement): void {
+    const start = parseStartTime(input.value);
+
+    if (start !== undefined) {
+      this.showStartTime(input, formatTime(start));
+    }
+  }
+
+  private showStartTime(input: HTMLInputElement, text: string): void {
+    input.value = text;
+    this.choiceForm.startTime().value.set(text);
   }
 
   protected onUrlBlurred(): void {

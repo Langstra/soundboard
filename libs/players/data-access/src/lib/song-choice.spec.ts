@@ -1,4 +1,4 @@
-import { formatTime, parseStartTime, parseTrackUrl } from './song-choice';
+import { formatStartInput, formatTime, parseStartTime, parseTrackUrl } from './song-choice';
 
 describe('parseTrackUrl', () => {
   const id = '4cOdK2wGLETKBW3PvgPWqT';
@@ -32,14 +32,36 @@ describe('parseStartTime', () => {
     ['1:13', 73],
     ['0:05', 5],
     ['12:00', 720],
-    ['73', 73],
+    ['110', 70],
+    ['113', 73],
+    ['5', 5],
+    ['45', 45],
+    ['1005', 605],
     [' 1:13 ', 73],
   ])('reads %s as %d seconds', (text, seconds) => {
     expect(parseStartTime(text)).toBe(seconds);
   });
 
-  it.each(['', '1:7', '1:75', 'a:bc', '-5', '1:13:00', '1.5'])('rejects %s', (text) => {
+  it.each(['', '1:7', '1:75', '75', '175', '12345', 'a:bc', '-5', '1:13:00', '1.5'])('rejects %s', (text) => {
     expect(parseStartTime(text)).toBeUndefined();
+  });
+});
+
+describe('formatStartInput', () => {
+  it.each([
+    ['1', '1'],
+    ['11', '11'],
+    ['110', '1:10'],
+    ['1:105', '11:05'],
+    ['1:1', '11'],
+    ['1:', '1'],
+    ['0:455', '4:55'],
+    ['175', '1:75'],
+    ['1:13', '1:13'],
+    ['12345', '12345'],
+    ['a:bc', 'a:bc'],
+  ])('shows %s as %s', (typed, shown) => {
+    expect(formatStartInput(typed)).toBe(shown);
   });
 });
 
